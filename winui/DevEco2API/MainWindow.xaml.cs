@@ -28,6 +28,7 @@ public sealed partial class MainWindow : Window
     private bool _saving;
     private bool _loginInProgress;
     private bool _configReadOnlyNoticeShown;
+    private bool _hasUpstreamModels;
     private string _lastUserName = "";
     private bool _lastLoggedIn;
 
@@ -217,6 +218,7 @@ public sealed partial class MainWindow : Window
             PortBox.IsEnabled = false;
             ApiKeyBox.IsEnabled = false;
             ModelBox.IsEnabled = false;
+            ModelDropDownButton.IsEnabled = false;
             SessionReuseCheck.IsEnabled = false;
             AutoMapCheck.IsEnabled = false;
             PassThroughImagesCheck.IsEnabled = false;
@@ -652,13 +654,24 @@ public sealed partial class MainWindow : Window
                 item.Click += (_, _) => ModelBox.Text = id;
                 flyout?.Items.Add(item);
             }
-            ModelDropDownButton.Visibility = Visibility.Visible;
+            _hasUpstreamModels = true;
             AppendLogLine($"已获取 {ids.Count} 个可用模型: {string.Join(", ", ids)}");
         }
         catch (Exception ex)
         {
             AppendLogLine("拉取模型列表失败: " + ex.Message);
         }
+    }
+
+    private void ModelsFlyout_Opening(object sender, object e)
+    {
+        if (_hasUpstreamModels || sender is not MenuFlyout flyout) return;
+        flyout.Items.Clear();
+        var current = ModelBox.Text.Trim();
+        if (current.Length == 0) return;
+        var item = new MenuFlyoutItem { Text = current };
+        item.Click += (_, _) => ModelBox.Text = current;
+        flyout.Items.Add(item);
     }
 
     // ------------------------------------------------------------------

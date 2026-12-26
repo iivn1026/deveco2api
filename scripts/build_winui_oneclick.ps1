@@ -4,6 +4,7 @@ param(
 )
 
 # Build a single one-click EXE for the WinUI 3 app.
+# Output: dist\DevEco2API-Windows.exe; this script keeps its existing filename for compatibility.
 # Prerequisite: the published folder dist\DevEco2API-WinUI3 from scripts\build_winui_release.ps1.
 $ErrorActionPreference = "Stop"
 # 见 build_winui_release.ps1：Windows PowerShell 5.1 会把原生命令的 stderr 日志当成
@@ -83,9 +84,9 @@ Write-Host "==> Building one-click WinUI 3 launcher (single self-contained EXE).
     -o $OutDir
 if ($LASTEXITCODE -ne 0) { throw "Launcher publish failed (exit $LASTEXITCODE)" }
 
-$BuiltExe = Join-Path $OutDir "DevEco2API-WinUI3-OneClick.exe"
+$BuiltExe = Join-Path $OutDir "DevEco2API-Windows.exe"
 if (-not (Test-Path $BuiltExe)) { throw "Launcher EXE missing after publish: $BuiltExe" }
-$FinalExe = Join-Path $RootDir "dist\DevEco2API-WinUI3-OneClick.exe"
+$FinalExe = Join-Path $RootDir "dist\DevEco2API-Windows.exe"
 Copy-Item -Force $BuiltExe $FinalExe
 $Hash = (Get-FileHash $FinalExe -Algorithm SHA256).Hash.ToLower()
 $SizeMB = [Math]::Round((Get-Item $FinalExe).Length / 1MB, 1)
